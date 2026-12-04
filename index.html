@@ -5,42 +5,123 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Send Flowers</title>
 <style>
-body{margin:0;font-family:Georgia,serif;background:#0b0709;color:#ffe3ea;text-align:center}
-main{max-width:420px;margin:auto;padding:24px 16px}
-button,input,textarea{font:inherit;box-sizing:border-box;border-radius:10px;border:1px solid #e3a1b1;padding:10px}
-input,textarea{width:100%;margin:6px 0}
-button{cursor:pointer;background:#1d1216;color:inherit;margin:4px}
-button.primary{background:#b3234a;color:#fff}
-button[aria-pressed=true]{outline:3px solid #b3234a}
-.flowers{display:block;width:100%;aspect-ratio:1}
-a{color:#ff9db5}
-.card{background:#1d1216;border-radius:16px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+:root{
+  --bg:#0a0a0a;
+  --panel:#121212;
+  --border:#2a2a2a;
+  --text:#00ff41;
+  --muted:#555555;
+  --accent:#ff0055;
+  --accent-dim:#440022;
+  --canvas-bg:#050505;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Courier New",Courier,monospace;text-align:center;overflow-x:hidden}
+body::before{
+  content:"";
+  position:fixed;inset:0;background:linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,0.15) 50%),linear-gradient(90deg,rgba(255,0,0,0.03),rgba(0,255,0,0.01),rgba(0,0,255,0.03));
+  background-size:100%2px,3px100%;pointer-events:none;z-index:50
+}
+.terminal{
+  max-width:720px;margin:40px auto;padding:0 16px;display:flex;flex-direction:column;align-items:center
+}
+.header{
+  width:100%;background:var(--panel);border:3px solid var(--border);border-radius:0;position:relative;margin-bottom:16px;overflow:hidden
+}
+.header::before{
+  content:"";
+  position:absolute;top:0;left:0;right:0;height:4px;background:repeating-linear-gradient(90deg,var(--accent),var(--accent) 4px,transparent 4px,transparent 8px)
+}
+.term-bar{
+  display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);background:#0f0f0f
+}
+.dot{width:12px;height:12px;border-radius:50%;background:#333}
+.dot.red{background:#ff5f56;box-shadow:0 0 8px #ff5f56}
+.dot.yellow{background:#ffbd2e;box-shadow:0 0 8px #ffbd2e}
+.dot.green{background:#27c93f;box-shadow:0 0 8px #27c93f}
+.titlebar{padding:14px 16px 10px;font-size:1.1rem;letter-spacing:0.1em;border-bottom:1px solid var(--border);color:var(--text);opacity:0.9}
+.subtitle{font-size:0.75rem;color:var(--muted);letter-spacing:0.25em;margin-top:2px}
+.screen{
+  width:100%;background:var(--canvas-bg);border:3px solid var(--border);border-top:none;border-radius:0 0 10px 10px;position:relative;overflow:hidden;min-height:300px
+}
+.flowers{display:block;width:100%;height:auto;aspect-ratio:1;max-width:520px;image-rendering:pixelated}
+.canvas-wrap{display:flex;flex-direction:column;align-items:center;width:100%;padding:24px 16px;gap:12px}
+.card{
+  width:100%;max-width:520px;background:var(--panel);border:2px solid var(--border);padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;color:#e0e0e0;line-height:1.5;font-size:0.95rem;text-align:left
+}
+.control-panel{
+  width:100%;max-width:560px;background:var(--panel);border:3px solid var(--border);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px
+}
+h1{font-size:1.4rem;margin:0 0 2px 0;letter-spacing:0.15em;color:var(--text);text-transform:uppercase}
+p.tagline{font-size:0.75rem;color:var(--muted);letter-spacing:0.2em;margin:0 0 16px 0;text-transform:uppercase}
+.bundles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+button,input,textarea{
+  font:inherit;background:#0a0a0a;border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:0;outline:none
+}
+button{cursor:pointer}
+button:hover{border-color:var(--accent);color:#fff}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:bold}
+button.primary:hover{background:#ff1a6b}
+button:disabled{opacity:0.5;cursor:not-allowed;border-color:#333}
+button[aria-pressed=true]{border-color:var(--text);color:var(--text);box-shadow:0 0 12px rgba(0,255,65,0.35)}
+input,textarea{width:100%;margin:6px 0;text-align:left}
+textarea{resize:vertical;min-height:90px}
+.label{font-size:0.7rem;color:var(--muted);text-align:left;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px}
+.status{font-size:0.8rem;min-height:1.2em;margin-top:8px;color:var(--muted);text-align:left}
+.status.ok{color:var(--text)}
+.status.err{color:#ff5f56}
+.link-row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.link-row a{color:var(--accent);text-decoration:none;font-size:0.8rem;word-break:break-all}
+.link-row a:hover{text-decoration:underline}
+.blink{animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.scanline{position:absolute;inset:0;background:linear-gradient(to bottom,transparent,rgba(0,0,0,0.25),transparent);pointer-events:none;z-index:10;opacity:0.4}
+.hidden{display:none}
+@media(max-width:480px){.terminal{margin:20px 12px;padding:0 8px}}
 </style>
 </head>
 <body>
-<main>
-  <section id="make" hidden>
-    <h1>Send them flowers</h1>
-    <div id="bundles"></div>
-    <canvas class="flowers" id="preview" width="640" height="640"></canvas>
-    <form id="form">
-      <input id="recipient" placeholder="Their name" maxlength="40" required>
-      <textarea id="message" placeholder="Your note" rows="5" maxlength="500" required></textarea>
-      <input id="sender" placeholder="Your name" maxlength="40" required>
-      <button class="primary">Create link</button>
-    </form>
-    <p id="result"></p>
-  </section>
-  <section id="view" hidden>
-    <button id="open" class="primary">💌 Open your gift</button>
-    <div id="gift" hidden>
-      <canvas class="flowers" id="art" width="640" height="640" role="img" aria-label="A blooming bouquet"></canvas>
-      <div class="card" id="card"></div>
-      <p><a href="?">Send flowers back</a></p>
-    </div>
-  </section>
-  <p id="status" role="status"></p>
-</main>
+<div class="terminal">
+  <div class="header">
+    <div class="term-bar"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+    <div class="titlebar">BOUQUET<span class="blink">_</span></div>
+    <div class="subtitle">ASCII FLORAL TERMINAL &middot; CLIENT v1.0</div>
+  </div>
+  <div class="screen">
+    <section id="make">
+      <div class="canvas-wrap">
+        <canvas class="flowers" id="preview" width="640" height="640"></canvas>
+        <div class="control-panel">
+          <h1>Compose Message</h1>
+          <p class="tagline">transmit floral affection</p>
+          <div class="bundles" id="bundles"></div>
+          <form id="form">
+            <div class="label">recipient</div>
+            <input id="recipient" placeholder="Their name" maxlength="40" required>
+            <div class="label">message</div>
+            <textarea id="message" placeholder="Your note..." rows="5" maxlength="500" required></textarea>
+            <div class="label">sender</div>
+            <input id="sender" placeholder="Your name" maxlength="40" required>
+            <button class="primary" type="submit">TRANSMIT</button>
+          </form>
+          <p id="result"></p>
+          <p id="status" class="status"></p>
+        </div>
+      </div>
+    </section>
+    <section id="view" class="hidden">
+      <div class="canvas-wrap">
+        <button id="open" class="primary">OPEN GIFT</button>
+        <div id="gift" class="hidden">
+          <canvas class="flowers" id="art" width="640" height="640" role="img" aria-label="A blooming bouquet"></canvas>
+          <div class="card" id="card"></div>
+          <div class="link-row"><a href="?">RETURN TO TERMINAL</a></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="scanline"></div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
@@ -134,7 +215,8 @@ let db, type, bundle = "roses";
 
 async function start() {
   if (SUPABASE_URL.startsWith("YOUR_")) {
-    $("status").textContent = "Add your Supabase URL and key in index.html.";
+    $("status").textContent = "Configure SUPABASE_URL and SUPABASE_KEY in config.js.";
+    $("status").className = "status err";
   } else {
     db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   }
@@ -142,7 +224,7 @@ async function start() {
   if (!id) { $("make").hidden = false; return; }
   if (!db) return;
   const {data, error} = await db.rpc("get_gift", {p_id: id});
-  if (error || !data.length) { $("status").textContent = "We couldn't load this gift. Check the link."; return; }
+  if (error || !data.length) { $("status").textContent = "Signal lost: gift not found."; $("status").className = "status err"; return; }
   const g = data[0];
   type = g.bundle;
   $("card").textContent = `Dear ${g.recipient},\n\n${g.message}\n\nLove, ${g.sender}`;
@@ -159,7 +241,7 @@ showPreview();
 for (const [name, art] of Object.entries(BUNDLES)) {
   const b = document.createElement("button");
   b.type = "button";
-  b.textContent = `${art} ${name}`;
+  b.textContent = `${art} ${name.toUpperCase()}`;
   b.setAttribute("aria-pressed", name === bundle);
   b.onclick = () => {
     bundle = name;
@@ -181,14 +263,15 @@ $("form").onsubmit = async e => {
     p_message: $("message").value.trim()
   });
   button.disabled = false;
-  if (error) { $("status").textContent = "Couldn't save: " + error.message; return; }
-  $("status").textContent = "";
+  if (error) { $("status").textContent = "Transmission failed: " + error.message; $("status").className = "status err"; return; }
+  $("status").textContent = "Link established.";
+  $("status").className = "status ok";
   const link = `${location.origin}${location.pathname}?g=${data}`;
   const a = document.createElement("a");
   a.href = a.textContent = link;
   const copy = document.createElement("button");
-  copy.textContent = "Copy link";
-  copy.onclick = () => navigator.clipboard.writeText(link).then(() => copy.textContent = "Copied");
+  copy.textContent = "COPY LINK";
+  copy.onclick = () => navigator.clipboard.writeText(link).then(() => { copy.textContent = "COPIED"; setTimeout(()=>copy.textContent="COPY LINK",1200); });
   $("result").replaceChildren(a, document.createElement("br"), copy);
 };
 
