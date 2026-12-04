@@ -33,10 +33,10 @@ package.json # Supabase JS dependencies (installed via CDN in index.html)
 3. In Netlify, go to **Site settings → Environment variables** and add:
    - `SUPABASE_URL` — your Supabase project URL
    - `SUPABASE_KEY` — your Supabase anon/public key
-4. Netlify runs `node generate-config.js` on build, which writes `config.js` from those variables. Your keys never enter the repo.
+4. Netlify runs `npm run build` and publishes the compiled Vite app from `dist/`. The build reads these variables without writing credentials into tracked files. The Supabase URL and publishable/anon key are included in the browser bundle by design; enable Row Level Security and keep service-role keys out of client environment variables.
 5. Deploy.
 
-The `generate-config.js` build step and `netlify.toml` handle this automatically.
+`netlify.toml` configures the build, publish directory, SPA route fallback, and narrowly excludes the public Supabase URL/key from Netlify's secrets scan.
 
 ## Setup
 
