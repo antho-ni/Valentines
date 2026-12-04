@@ -19,8 +19,15 @@ export default function RecipientView({ theme, onToggleTheme }) {
     try {
       const { toJpeg, toPng } = await import('html-to-image')
       const dataUrl = format === 'jpeg'
-        ? await toJpeg(noteCardRef.current, { quality: 0.95, cacheBust: true })
-        : await toPng(noteCardRef.current, { cacheBust: true })
+        ? await toJpeg(noteCardRef.current, {
+            quality: 0.95,
+            skipAutoRenders: true,
+            style: { transform: 'scale(1)', opacity: '1' },
+          })
+        : await toPng(noteCardRef.current, {
+            skipAutoRenders: true,
+            style: { transform: 'scale(1)', opacity: '1' },
+          })
       const link = document.createElement('a')
       link.download = `valentine-note.${format === 'jpeg' ? 'jpg' : 'png'}`
       link.href = dataUrl
