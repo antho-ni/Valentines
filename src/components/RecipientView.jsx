@@ -21,17 +21,17 @@ export default function RecipientView({ theme, onToggleTheme }) {
       const dataUrl = format === 'jpeg'
         ? await toJpeg(noteCardRef.current, {
             quality: 0.95,
-            skipAutoRenders: true,
             style: { transform: 'scale(1)', opacity: '1' },
           })
         : await toPng(noteCardRef.current, {
-            skipAutoRenders: true,
             style: { transform: 'scale(1)', opacity: '1' },
           })
       const link = document.createElement('a')
       link.download = `valentine-note.${format === 'jpeg' ? 'jpg' : 'png'}`
       link.href = dataUrl
+      document.body.appendChild(link)
       link.click()
+      link.remove()
     } catch (err) {
       console.error(err)
       alert('Failed to download note image.')
@@ -103,7 +103,7 @@ export default function RecipientView({ theme, onToggleTheme }) {
     <div className="recipient-page builder-grid min-h-screen relative overflow-hidden">
       <div className="fixed top-4 right-4 z-30"><ThemeToggle theme={theme} onToggle={onToggleTheme} /></div>
 
-      <div className="reveal-overlay absolute inset-0 bg-cream z-20 transition-opacity duration-700" />
+      <div aria-hidden="true" className="reveal-overlay pointer-events-none absolute inset-0 bg-cream z-20 transition-opacity duration-700" />
 
       <div className="max-w-4xl mx-auto px-5 py-7 sm:py-10 flex flex-col items-center justify-center min-h-screen gap-5">
         <div className="relative w-full max-w-md bloom-group scale-0 opacity-0 text-center">
