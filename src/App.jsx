@@ -1,0 +1,32 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import Builder from './components/Builder'
+import RecipientView from './components/RecipientView'
+
+const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'))
+
+export default function App() {
+  const [theme, setTheme] = useState(() => localStorage.getItem('valentines-theme') || 'light')
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    localStorage.setItem('valentines-theme', theme)
+  }, [theme])
+
+  return (
+    <Router>
+      <Routes>
+        <Route path="/" element={<Builder theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />} />
+        <Route path="/view/:code" element={<RecipientView theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />} />
+        <Route
+          path="/privacy-policy"
+          element={
+            <Suspense fallback={<main className="builder-grid min-h-screen p-8 text-soft-ink">Loading policy...</main>}>
+              <PrivacyPolicy theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
+            </Suspense>
+          }
+        />
+      </Routes>
+    </Router>
+  )
+}
