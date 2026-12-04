@@ -1,4 +1,4 @@
-const fs = require("fs");
+import fs from "fs";
 
 const config = `const SUPABASE_CONFIG = {
   url: "${process.env.SUPABASE_URL || ""}",
