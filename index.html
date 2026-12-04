@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send Flowers</title>
+<style>
+body{margin:0;font-family:Georgia,serif;background:#0b0709;color:#ffe3ea;text-align:center}
+main{max-width:420px;margin:auto;padding:24px 16px}
+button,input,textarea{font:inherit;box-sizing:border-box;border-radius:10px;border:1px solid #e3a1b1;padding:10px}
+input,textarea{width:100%;margin:6px 0}
+button{cursor:pointer;background:#1d1216;color:inherit;margin:4px}
+button.primary{background:#b3234a;color:#fff}
+button[aria-pressed=true]{outline:3px solid #b3234a}
+.flowers{display:block;width:100%;aspect-ratio:1}
+a{color:#ff9db5}
+.card{background:#1d1216;border-radius:16px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <section id="make" hidden>
+    <h1>Send them flowers</h1>
+    <div id="bundles"></div>
+    <form id="form">
+      <input id="recipient" placeholder="Their name" maxlength="40" required>
+      <textarea id="message" placeholder="Your note" rows="5" maxlength="500" required></textarea>
+      <input id="sender" placeholder="Your name" maxlength="40" required>
+      <button class="primary">Create link</button>
+    </form>
+    <p id="result"></p>
+  </section>
+  <section id="view" hidden>
+    <button id="open" class="primary">💌 Open your gift</button>
+    <div id="gift" hidden>
+      <canvas class="flowers" id="art" width="640" height="640" role="img" aria-label="A blooming bouquet"></canvas>
+      <div class="card" id="card"></div>
+      <p><a href="?">Send flowers back</a></p>
+    </div>
+  </section>
+  <p id="status" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Paste from Supabase: Project Settings > API (use the anon / publishable key only)
+const SUPABASE_URL = "https://rckutxberohvpzumlokw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_h1NM5FZ5kJmS04WjvQH5jQ_-KxdlPfY";
+
+const BUNDLES = {roses:"🌹🌹🌹", tulips:"🌷🌷🌷", sunflowers:"🌻🌻🌻", mixed:"🌹🌷🌻", lilies:"🌸🌸🌸"};
+const COLORS = {roses:["#e0244f","#ff5c7c"], tulips:["#ff7eb6","#c77dff"], sunflowers:["#ffc300","#ff9f1c"], lilies:["#ff9ebb","#ffc2d4"], mixed:["#ff5c7c","#ffc300","#c77dff","#fff0f3"]};
+
+// My own ASCII bouquet: paint on a tiny canvas, then redraw each pixel as a character.
+function bloom(canvas, type) {
+  const N = 110, cell = canvas.width / N, out = canvas.getContext("2d");
+  const small = document.createElement("canvas");
+  small.width = small.height = N;
+  const c = small.getContext("2d", {willReadFrequently: true});
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const heads = [[55,24],[32,36],[78,35],[44,52],[69,54]];
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const oval = (x, y, angle, length, width, color) => {
+    c.fillStyle = color; c.beginPath();
+    c.ellipse(x + Math.cos(angle) * length, y + Math.sin(angle) * length, length, width, angle, 0, 2 * Math.PI);
+    c.fill();
+  };
+  function flower(x, y, open, i) {
+    const color = COLORS[type][i % COLORS[type].length], r = 5 + open * 8;
+    const ring = (count, length, width, turn, fill) => {
+      for (let p = 0; p < count; p++) oval(x, y, turn + p * 2 * Math.PI / count, length, width, fill);
+    };
+    if (type === "tulips") {
+      for (const side of [-1, 1, 0]) oval(x, y + 5, -Math.PI / 2 + side * 0.5 * open, r * 0.7, r * 0.32, side ? color : "#ffb3d1");
+    } else if (type === "roses") {
+      for (let layer = 0; layer < 4; layer++) {
+        const size = r * (1 - layer * 0.22);
+        ring(5, size * 0.45, size * 0.42, layer * 0.7 + i + open, layer % 2 ? "#ff7a93" : color);
+      }
+    } else {
+      const lily = type === "lilies", count = lily ? 6 : type === "sunflowers" ? 14 : 8;
+      ring(count, r * (lily ? 0.75 : 0.6), r * (lily ? 0.24 : 0.17), i + open * 0.4, color);
+      if (lily) {
+        ring(6, r * 0.35, 1, i + open * 0.4, "#c2255c");
+        for (let k = -2; k <= 2; k++) oval(x + k * 3 * open, y - r * 0.5 * open, 0, 1, 1, "#ffd166");
+      } else oval(x - r * 0.25, y, 0, r * 0.25, r * 0.25, "#8a4f1d");
+    }
+  }
+  let begin;
+  function frame(now) {
+    if (!canvas.isConnected) return;
+    begin ??= now;
+    const t = still ? 8 : (now - begin) / 1000;
+    const grow = clamp(t / 2.5);
+    c.clearRect(0, 0, N, N);
+    const tips = heads.map(([x, y], i) => {
+      const breeze = still ? 0 : Math.sin(t * 1.3 + i) * 1.5;
+      return [55 + (x + breeze - 55) * grow, 106 + (y - 106) * grow];
+    });
+    c.lineWidth = 1.5;
+    tips.forEach(([x, y], i) => {
+      c.strokeStyle = "#3f9b57"; c.beginPath(); c.moveTo(55, 106);
+      c.quadraticCurveTo(55, 75, x, y); c.stroke();
+      const side = i % 2 ? 1 : -1;
+      oval((55 + x) / 2, 80 - i * 3, -Math.PI / 2 + side * 0.9, 11 * grow, 3 * grow, "#2f8f4e");
+    });
+    const puff = clamp((t - 2) / 2);
+    for (let i = 0; i < 60 && puff; i++) {
+      const a = i * 2.4, d = 6 + 34 * Math.sqrt(i / 60);
+      oval(55 + Math.cos(a) * d + Math.sin(t + i) * 0.5, 40 + Math.sin(a) * d * 0.75, 0, puff, puff, "#f4efe6");
+    }
+    tips.forEach(([x, y], i) => { if (grow === 1) flower(x, y, clamp((t - 2.5 - i * 0.5) / 2), i); });
+    const px = c.getImageData(0, 0, N, N).data;
+    out.clearRect(0, 0, canvas.width, canvas.height);
+    out.save();
+    out.globalAlpha = 0.5; out.filter = "blur(10px)";
+    out.drawImage(small, 0, 0, canvas.width, canvas.height);
+    out.restore();
+    out.font = `bold ${cell * 1.5}px monospace`;
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i+3] < 80) continue;
+      const light = (px[i] + px[i+1] + px[i+2]) / 765;
+      out.fillStyle = `rgb(${px[i]},${px[i+1]},${px[i+2]})`;
+      out.fillText(":-=+*ox%#@"[Math.floor(light * 9.99)], (i/4 % N) * cell, Math.floor(i/4/N) * cell + cell);
+    }
+    if (!still) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+const $ = id => document.getElementById(id);
+let db, type, bundle = "roses";
+
+async function start() {
+  if (SUPABASE_URL.startsWith("YOUR_")) {
+    $("status").textContent = "Add your Supabase URL and key in index.html.";
+  } else {
+    db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+  const id = new URLSearchParams(location.search).get("g");
+  if (!id) { $("make").hidden = false; return; }
+  if (!db) return;
+  const {data, error} = await db.rpc("get_gift", {p_id: id});
+  if (error || !data.length) { $("status").textContent = "We couldn't load this gift. Check the link."; return; }
+  const g = data[0];
+  type = g.bundle;
+  $("card").textContent = `Dear ${g.recipient},\n\n${g.message}\n\nLove, ${g.sender}`;
+  $("view").hidden = false;
+}
+
+for (const [name, art] of Object.entries(BUNDLES)) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = `${art} ${name}`;
+  b.setAttribute("aria-pressed", name === bundle);
+  b.onclick = () => {
+    bundle = name;
+    for (const other of $("bundles").children) other.setAttribute("aria-pressed", other === b);
+  };
+  $("bundles").append(b);
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  if (!db) return;
+  const button = e.target.querySelector("button");
+  button.disabled = true;
+  const {data, error} = await db.rpc("create_gift", {
+    p_bundle: bundle,
+    p_recipient: $("recipient").value.trim(),
+    p_sender: $("sender").value.trim(),
+    p_message: $("message").value.trim()
+  });
+  button.disabled = false;
+  if (error) { $("status").textContent = "Couldn't save: " + error.message; return; }
+  $("status").textContent = "";
+  const link = `${location.origin}${location.pathname}?g=${data}`;
+  const a = document.createElement("a");
+  a.href = a.textContent = link;
+  const copy = document.createElement("button");
+  copy.textContent = "Copy link";
+  copy.onclick = () => navigator.clipboard.writeText(link).then(() => copy.textContent = "Copied");
+  $("result").replaceChildren(a, document.createElement("br"), copy);
+};
+
+$("open").onclick = () => { $("open").hidden = true; $("gift").hidden = false; bloom($("art"), type); };
+start();
+</script>
+</body>
+</html>
