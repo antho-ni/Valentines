@@ -22,6 +22,7 @@ a{color:#ff9db5}
   <section id="make" hidden>
     <h1>Send them flowers</h1>
     <div id="bundles"></div>
+    <canvas class="flowers" id="preview" width="640" height="640"></canvas>
     <form id="form">
       <input id="recipient" placeholder="Their name" maxlength="40" required>
       <textarea id="message" placeholder="Your note" rows="5" maxlength="500" required></textarea>
@@ -41,10 +42,12 @@ a{color:#ff9db5}
   <p id="status" role="status"></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script>
-// Paste from Supabase: Project Settings > API (use the anon / publishable key only)
-const SUPABASE_URL = "https://rckutxberohvpzumlokw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_h1NM5FZ5kJmS04WjvQH5jQ_-KxdlPfY";
+// Paste from Supabase: Project Settings > API (use the anon / publishable key only).
+// Values are loaded from config.js (gitignored). Fall back to placeholders if missing.
+const SUPABASE_URL = (typeof SUPABASE_CONFIG !== "undefined" && SUPABASE_CONFIG.url) || "https://YOUR_SUPABASE_URL.supabase.co";
+const SUPABASE_KEY = (typeof SUPABASE_CONFIG !== "undefined" && SUPABASE_CONFIG.key) || "sb_publishable_YOUR_KEY";
 
 const BUNDLES = {roses:"🌹🌹🌹", tulips:"🌷🌷🌷", sunflowers:"🌻🌻🌻", mixed:"🌹🌷🌻", lilies:"🌸🌸🌸"};
 const COLORS = {roses:["#e0244f","#ff5c7c"], tulips:["#ff7eb6","#c77dff"], sunflowers:["#ffc300","#ff9f1c"], lilies:["#ff9ebb","#ffc2d4"], mixed:["#ff5c7c","#ffc300","#c77dff","#fff0f3"]};
@@ -146,6 +149,13 @@ async function start() {
   $("view").hidden = false;
 }
 
+function showPreview() {
+  const fresh = $("preview").cloneNode();
+  $("preview").replaceWith(fresh);
+  bloom(fresh, bundle);
+}
+showPreview();
+
 for (const [name, art] of Object.entries(BUNDLES)) {
   const b = document.createElement("button");
   b.type = "button";
@@ -153,6 +163,7 @@ for (const [name, art] of Object.entries(BUNDLES)) {
   b.setAttribute("aria-pressed", name === bundle);
   b.onclick = () => {
     bundle = name;
+    showPreview();
     for (const other of $("bundles").children) other.setAttribute("aria-pressed", other === b);
   };
   $("bundles").append(b);

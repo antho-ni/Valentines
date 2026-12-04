@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Local config (contains Supabase credentials — do not commit)
+config.js
+.env
+.env.local
+
+# Netlify
+.netlify/
+
+# OS
+.DS_Store
+Thumbs.db
