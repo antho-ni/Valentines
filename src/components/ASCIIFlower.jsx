@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 const RAMP = ' .:-=+*cxoaX#%&@';
 const WORLD_W = 1000;
@@ -1036,11 +1036,15 @@ function drawFlowerBouquetScene(g, S) {
   drawGyp(g, S, true);
 }
 
-export default function ASCIIFlower({ flowerId, width = 320, height = 256 }) {
-  const canvasRef = useRef(null);
+export default function ASCIIFlower({ flowerId, width = 320, height = 256, canvasRef: externalCanvasRef }) {
+  const internalCanvasRef = useRef(null);
+  const setCanvasRef = useCallback((canvas) => {
+    internalCanvasRef.current = canvas;
+    if (externalCanvasRef) externalCanvasRef.current = canvas;
+  }, [externalCanvasRef]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const canvas = internalCanvasRef.current;
     if (!canvas) return;
 
     const sctx = canvas.getContext('2d');
@@ -1157,7 +1161,7 @@ export default function ASCIIFlower({ flowerId, width = 320, height = 256 }) {
 
   return (
     <canvas
-      ref={canvasRef}
+      ref={setCanvasRef}
       style={{ display: 'block', width: '100%', height: '100%', background: '#000' }}
     />
   );

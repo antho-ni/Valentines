@@ -160,7 +160,13 @@
       introOverlay.addEventListener('click', () => hideIntro(true))
       introOverlay.addEventListener('pointerdown', () => hideIntro(true))
       introOverlay.addEventListener('touchstart', () => hideIntro(true), { passive: true })
-      showIntroLine()
+
+      if (/^\/view\/[^/]+\/?$/.test(window.location.pathname)) {
+        introOverlay.classList.add('is-hidden')
+        introOverlay.setAttribute('aria-hidden', 'true')
+      } else {
+        showIntroLine()
+      }
     </script>
   </body>
 </html>
