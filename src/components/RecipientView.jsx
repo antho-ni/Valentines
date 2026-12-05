@@ -117,18 +117,18 @@ export default function RecipientView({ theme, onToggleTheme }) {
 
         <div ref={noteCardRef} className={`paper-grain relative rounded-[28px] p-7 sm:p-9 shadow-[0_24px_60px_rgba(92,74,74,.16)] border min-h-[300px] flex flex-col w-full max-w-md note-card -translate-y-10 opacity-0 ${design.bg} ${design.border}`}>
           <div className="flex items-baseline gap-1 mb-8">
-            <span className={`text-xl font-semibold italic ${design.text === 'text-[#5c4a4a]' ? 'text-[#7a6a6a]' : design.text}`}>Dear,</span>
-            <span className="text-xl font-bold text-soft-ink">{note.recipient_name}</span>
+            <span className={`text-xl font-semibold italic ${design.text === 'text-[#5c4a4a]' ? 'text-[#7a6a6a]' : design.text} dark:text-soft-ink`}>Dear,</span>
+            <span className="text-xl font-bold text-soft-ink dark:text-soft-ink">{note.recipient_name}</span>
           </div>
 
           <div className="mb-8 flex-1">
-            <p className={`text-lg leading-relaxed ${design.text === 'text-[#5c4a4a]' ? 'text-[#7a6a6a]' : design.text} text-balance`}>{note.message}</p>
+            <p className={`text-lg leading-relaxed ${design.text === 'text-[#5c4a4a]' ? 'text-[#7a6a6a]' : design.text} dark:text-soft-ink text-balance`}>{note.message}</p>
           </div>
 
           <div className="border-t border-white/40 pt-6">
             <div className="flex items-baseline gap-1 justify-end">
-              <span className="text-xs font-medium italic text-[#9ca3af]">Sincerely yours,</span>
-              <span className="text-lg font-bold text-soft-ink">{note.sender_name}</span>
+              <span className="text-xs font-medium italic text-[#9ca3af] dark:text-soft-ink">Sincerely yours,</span>
+              <span className="text-lg font-bold text-soft-ink dark:text-soft-ink">{note.sender_name}</span>
             </div>
           </div>
         </div>

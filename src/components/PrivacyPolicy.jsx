@@ -27,7 +27,6 @@ export default function PrivacyPolicy({ theme, onToggleTheme }) {
           <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-1 rounded-full border border-white/80 bg-white/65 p-1 shadow-sm">
             <Link to="/#bouquet" className="rounded-full px-3 py-2 text-xs font-semibold text-soft-ink/70 hover:bg-pink-50">Bouquet</Link>
             <Link to="/#your-note" className="rounded-full px-3 py-2 text-xs font-semibold text-soft-ink/70 hover:bg-pink-50">Your note</Link>
-            <a href="#about" className="rounded-full px-3 py-2 text-xs font-semibold text-soft-ink/70 hover:bg-violet-50">About</a>
           </nav>
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         </header>
