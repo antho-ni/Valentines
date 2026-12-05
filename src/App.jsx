@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import Builder from './components/Builder'
 import RecipientView from './components/RecipientView'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -19,6 +19,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Builder theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />} />
         <Route path="/view/:code" element={<RecipientView theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />} />
+        <Route path="/about" element={<Navigate to="/privacy-policy#about" replace />} />
         <Route
           path="/privacy-policy"
           element={
