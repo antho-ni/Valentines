@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import Landing from './components/Landing'
 import Builder from './components/Builder'
 import RecipientView from './components/RecipientView'
-import ErrorBoundary from './components/ErrorBoundary'
 
 const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'))
 
@@ -17,21 +17,15 @@ export default function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Builder theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />} />
+        <Route path="/" element={<Landing />} />
+        <Route path="/create" element={<Builder theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />} />
         <Route path="/view/:code" element={<RecipientView theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />} />
         <Route
           path="/privacy-policy"
           element={
-            <ErrorBoundary fallback={(error) => (
-              <main className="builder-grid min-h-screen p-8 text-soft-ink">
-                <p>Failed to load privacy policy.</p>
-                <p className="mt-2 text-sm text-soft-ink/60">{error.message}</p>
-              </main>
-            )}>
-              <Suspense fallback={<main className="builder-grid min-h-screen p-8 text-soft-ink">Loading policy...</main>}>
-                <PrivacyPolicy theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
-              </Suspense>
-            </ErrorBoundary>
+            <Suspense fallback={<main className="min-h-screen p-8 text-[#2b2129]">Loading policy...</main>}>
+              <PrivacyPolicy theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
+            </Suspense>
           }
         />
       </Routes>
