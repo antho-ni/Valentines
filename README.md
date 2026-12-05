@@ -11,5 +11,10 @@ Create a flower-themed note, share it by link, and download it as a PNG or JPG.
 The app stores notes in a Supabase `flower_notes` table with `flower_type`,
 `note_design`, `recipient_name`, `message`, and `sender_name` fields.
 
-##Netlify
-https://valentines-p7dr.netlify.app/
+## Deploy to Netlify
+
+Set `SUPABASE_URL` and `SUPABASE_KEY` in Netlify's environment variables, then
+deploy. `netlify.toml` builds the app and publishes `dist/`.
+
+Use only a Supabase publishable/anon key in the browser. Never expose a
+service-role key, and configure Row Level Security for the notes table.
