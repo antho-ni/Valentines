@@ -9,9 +9,158 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Dear Valentine</title>
+    <style>
+      .intro-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        color: #4a1525;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 600ms ease;
+      }
+
+      .intro-overlay.is-leaving {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .intro-overlay.is-hidden {
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .intro-line {
+        position: absolute;
+        max-width: calc(100vw - 48px);
+        margin: 0;
+        text-align: center;
+        font-family: Georgia, serif;
+        font-size: clamp(24px, 7vw, 28px);
+        line-height: 1.35;
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      .intro-line.is-active {
+        animation: intro-line 2800ms ease both;
+      }
+
+      .intro-skip {
+        position: absolute;
+        left: 50%;
+        bottom: max(24px, env(safe-area-inset-bottom));
+        width: max-content;
+        margin: 0;
+        transform: translateX(-50%);
+        color: #4a1525;
+        font-family: Georgia, serif;
+        font-size: 14px;
+        opacity: 0.72;
+      }
+
+      @keyframes intro-line {
+        0% {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        14%,
+        72% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .intro-overlay {
+          transition-duration: 150ms;
+        }
+
+        .intro-line {
+          transform: none;
+        }
+
+        @keyframes intro-line {
+          0%,
+          72% {
+            opacity: 0;
+          }
+          14%,
+          58% {
+            opacity: 1;
+          }
+          100% {
+            opacity: 0;
+          }
+        }
+      }
+    </style>
   </head>
   <body>
+    <div class="intro-overlay" id="intro-overlay" aria-label="Welcome intro">
+      <p class="intro-line" lang="en">Welcome 💐</p>
+      <p class="intro-line" lang="en">Love them? Say it now, before you regret it.</p>
+      <p class="intro-line" lang="tl">Mahal mo? Sabihin mo na, bago ka pa magsisi.</p>
+      <p class="intro-line" lang="hil">Palangga mo? Isiling mo na, antes ka maghinulsol.</p>
+      <p class="intro-line" lang="es">¿La quieres? Díselo ya, antes de que te arrepientas.</p>
+      <p class="intro-line" lang="ja">好きなら、後悔する前に伝えよう。</p>
+      <p class="intro-line" lang="ko">사랑한다면, 후회하기 전에 말하세요.</p>
+      <p class="intro-skip" lang="en">Tap anywhere to skip</p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      const introOverlay = document.getElementById('intro-overlay')
+      const introLines = Array.from(introOverlay.querySelectorAll('.intro-line'))
+      let introIndex = 0
+      let introTimer = null
+      let introSkipped = false
+
+      const hideIntro = (skipImmediately = false) => {
+        if (introSkipped) return
+        introSkipped = true
+        window.clearTimeout(introTimer)
+        introLines.forEach((line) => line.classList.remove('is-active'))
+
+        if (skipImmediately) {
+          introOverlay.classList.add('is-hidden')
+          introOverlay.setAttribute('aria-hidden', 'true')
+          return
+        }
+
+        introOverlay.classList.add('is-leaving')
+        window.setTimeout(() => {
+          introOverlay.classList.add('is-hidden')
+          introOverlay.setAttribute('aria-hidden', 'true')
+        }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 600)
+      }
+
+      const showIntroLine = () => {
+        introLines.forEach((line) => line.classList.remove('is-active'))
+
+        const line = introLines[introIndex]
+        void line.offsetWidth
+        line.classList.add('is-active')
+
+        if (introIndex === introLines.length - 1) {
+          introTimer = window.setTimeout(hideIntro, 2800)
+        } else {
+          introIndex += 1
+          introTimer = window.setTimeout(showIntroLine, 2800)
+        }
+      }
+
+      introOverlay.addEventListener('click', () => hideIntro(true))
+      introOverlay.addEventListener('pointerdown', () => hideIntro(true))
+      introOverlay.addEventListener('touchstart', () => hideIntro(true), { passive: true })
+      showIntroLine()
+    </script>
   </body>
 </html>
