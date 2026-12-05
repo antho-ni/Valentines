@@ -11,10 +11,11 @@ Create a flower-themed note, share it by link, and download it as a PNG or JPG.
 The app stores notes in a Supabase `flower_notes` table with `flower_type`,
 `note_design`, `recipient_name`, `message`, and `sender_name` fields.
 
-## Deploy to Netlify
+## Deploy to Vercel
 
-Set `SUPABASE_URL` and `SUPABASE_KEY` in Netlify's environment variables, then
-deploy. `netlify.toml` builds the app and publishes `dist/`.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel's environment
+variables, then deploy. `vercel.json` builds the app with `npm run build` and
+publishes `dist/`.
 
 Use only a Supabase publishable/anon key in the browser. Never expose a
 service-role key, and configure Row Level Security for the notes table.
